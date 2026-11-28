@@ -1372,5 +1372,6 @@ MCI18N.add('en', {
  "Toque num cartão para ver os lançamentos": "Tap a card to see its expenses",
  "Voltar aos cartões": "Back to cards",
  "Toque para escolher a subcategoria": "Tap to choose a subcategory",
- "O mês não é curto. <span>Falta um plano.</span>": "The month isn’t too short. <span>It just needs a plan.</span>"
+ "O mês não é curto. <span>Falta um plano.</span>": "The month isn’t too short. <span>It just needs a plan.</span>",
+ "Não foi possível abrir a sua casa agora. Feche e abra o app de novo. Se continuar, crie uma casa ou use um convite.": "Couldn’t open your household right now. Close and reopen the app. If it keeps happening, create a household or use an invite."
 });
