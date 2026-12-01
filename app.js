@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.44';
+var VERSAO = '2.35.45';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -782,7 +782,7 @@ function renderizar() {
 
 // Distribuição por categoria em sanfona (24/11/2026): barrinha do orçamento em cada linha; tocar abre o detalhe da categoria
 function renderizarPizza(TT, p) {
-  if (!$('st-anel')) { var sa = document.createElement('style'); sa.id = 'st-anel'; sa.textContent = '.dc-anel{position:relative;width:48px;height:48px;flex-shrink:0;display:block}.dc-anel svg{display:block}.dc-anel-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.dc-ico{width:21px;height:21px}.dc-cab .dc-l2{margin-top:3px}'; document.head.appendChild(sa); }
+  if (!$('st-anel')) { var sa = document.createElement('style'); sa.id = 'st-anel'; sa.textContent = '.dc-anel{position:relative;width:48px;height:48px;flex-shrink:0;display:block}.dc-anel svg{display:block}.dc-anel-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.dc-ico{width:21px;height:21px}.dc-cab .dc-l2{margin-top:3px}.dc-lista .dc-item{border-bottom:0;box-shadow:0 1px 0 #dfe4ec,0 2px 0 #fff}.dc-lista .dc-item:last-child{box-shadow:none}'; document.head.appendChild(sa); }
   var tots = TT.tots, total = TT.comum, hj = hoje(), el = $('pizza-wrap');
   var faltam = hj >= p.inicio && hj <= p.fim ? diasEntre(hj, p.fim) + 1 : 0;
   var linhas = todasCats().map(function (c) {
