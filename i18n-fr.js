@@ -1451,5 +1451,8 @@ MCI18N.add('fr', {
  "{g} de {o}": "{g} sur {o}",
  "Período terminou · definir novo": "Période terminée · en définir une",
  "Definir novo período": "Définir une nouvelle période",
- "Período encerrado": "Période terminée"
+ "Período encerrado": "Période terminée",
+ "Salvar e fechar": "Enregistrer et fermer",
+ "Período e orçamento salvos": "Période et budget enregistrés",
+ "Confira as datas sugeridas e toque em Salvar e fechar": "Vérifiez les dates suggérées et touchez Enregistrer et fermer"
 });

@@ -1451,5 +1451,8 @@ MCI18N.add('en', {
  "{g} de {o}": "{g} of {o}",
  "Período terminou · definir novo": "Period ended · set a new one",
  "Definir novo período": "Set a new period",
- "Período encerrado": "Period ended"
+ "Período encerrado": "Period ended",
+ "Salvar e fechar": "Save and close",
+ "Período e orçamento salvos": "Period and budget saved",
+ "Confira as datas sugeridas e toque em Salvar e fechar": "Check the suggested dates and tap Save and close"
 });

@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.51';
+var VERSAO = '2.35.52';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -835,7 +835,9 @@ function estiloInicio2() {
   st.textContent = '#tela-inicio{background:#eef5f0}#tela-inicio > .topo{display:none!important}#tela-inicio .acao-grid{display:none!important}' +
     // 03/12/2026: fora do modelo: aviso de período, cartão da semana e gráfico por dia (o aviso virou a pílula do período em laranja)
     '#tela-inicio #aviso-periodo,#tela-inicio #sem-card-wrap{display:none!important}#tela-inicio .card:has(#barras-div){display:none!important}' +
-    '#ini2 .i2-pill{white-space:nowrap}#ini2 .i2-dia{white-space:nowrap}#tela-inicio .i2-cfg input[type=date]{min-width:0}#ini2 .i2-pill.fim{background:#f59e0b;color:#fff}#ini2 .i2-pill.fim i{border-color:#fff}' +
+    '#ini2 .i2-pill{white-space:nowrap}#ini2 .i2-dia{white-space:nowrap}#tela-inicio .i2-cfg input[type=date]{min-width:0}#ini2 .i2-pill.fim{background:#fff;color:#1f5c43;box-shadow:0 0 0 2px #9fd4b8,0 2px 8px rgba(0,0,0,.12)}#ini2 .i2-pill.fim i{border-color:#1f5c43}' +
+    '#tela-inicio .i2-cfg-cab{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 12px}#tela-inicio .i2-cfg-cab b{font-size:16px;font-weight:800;color:#fff}' +
+    '#tela-inicio .i2-cfg-salvar{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:999px;background:#fff;color:#1f5c43;font:inherit;font-size:15px;font-weight:800;cursor:pointer}#tela-inicio .i2-cfg-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}' +
     '#tela-inicio .i2-cfg{margin:0 14px 12px;border-radius:20px;background:linear-gradient(160deg,#0f3d2a,#1d5a40)!important;color:#fff;box-shadow:0 8px 20px rgba(10,50,32,.25)}' +
     '#ini2{background:linear-gradient(170deg,#174d36 0%,#2a7653 52%,#eef5f0 52.1%);padding:calc(env(safe-area-inset-top) + 14px) 14px 2px}' +
     '#ini2 .i2-top{display:flex;align-items:center;gap:11px}#ini2 .i2-logo{width:46px;height:46px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none}' +
@@ -865,7 +867,18 @@ function renderInicio2(TT, p) {
     box = document.createElement('div'); box.id = 'ini2';
     tela.insertBefore(box, tela.querySelector('.topo'));
     // o editor de período e orçamento ficava dentro do topo antigo (escondido): vem para logo abaixo do painel
-    var tc = $('topo-config'); if (tc) { tc.classList.add('i2-cfg'); box.parentNode.insertBefore(tc, tela.querySelector('.topo')); }
+    var tc = $('topo-config'); if (tc) {
+      tc.classList.add('i2-cfg'); box.parentNode.insertBefore(tc, tela.querySelector('.topo'));
+      // 03/12/2026: título e botão de fechar (antes só fechava pelo topo antigo)
+      var cab = document.createElement('div'); cab.className = 'i2-cfg-cab';
+      cab.innerHTML = '<b>' + T('Período e orçamento') + '</b><button type="button" class="i2-cfg-x" aria-label="' + T('Fechar') + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      tc.insertBefore(cab, tc.firstChild);
+      cab.querySelector('.i2-cfg-x').onclick = function () { if ($('topo-config').style.display === 'block') toggleConfig(); };
+      // Salvar e fechar: as datas sugeridas em "Definir novo período" não disparavam o salvamento automático
+      var sv = document.createElement('button'); sv.type = 'button'; sv.className = 'i2-cfg-salvar'; sv.textContent = T('Salvar e fechar');
+      sv.onclick = function () { salvarConfigTopo(null); if ($('topo-config').style.display === 'block') toggleConfig(); mostrarToast('✅', T('Período e orçamento salvos')); };
+      tc.appendChild(sv);
+    }
     box.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-i2]'); if (!b) return;
       var k = b.dataset.i2;
@@ -1167,7 +1180,7 @@ function renderAvisoPeriodo() {
     if ($('topo-config').style.display !== 'block') toggleConfig();
     var sug = sugestaoProxPeriodo();
     $('inp-inicio').value = sug.inicio; $('inp-fim').value = sug.fim;
-    mostrarToast('📅', T('Confira as datas sugeridas e toque em Salvar'));
+    mostrarToast('📅', T('Confira as datas sugeridas e toque em Salvar e fechar'));
     var alvo = $('inp-inicio'); if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 }
