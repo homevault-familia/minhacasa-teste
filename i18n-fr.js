@@ -1420,5 +1420,15 @@ MCI18N.add('fr', {
  "1 cartão": "1 carte",
  "{n} cartões": "{n} cartes",
  "Nenhum": "Aucune",
- "Voltar": "Retour"
+ "Voltar": "Retour",
+ "Data": "Date",
+ "Parcelamento": "Versements",
+ "Nota": "Note",
+ "Descrição (opcional)": "Description (facultatif)",
+ "gasto": "dépensé",
+ "Passou": "Dépassé",
+ "Dia": "Jour",
+ "Usado": "Utilisé",
+ "Média/dia": "Moy./jour",
+ "Previsão": "Prévision"
 });

@@ -1420,5 +1420,15 @@ MCI18N.add('en', {
  "1 cartão": "1 card",
  "{n} cartões": "{n} cards",
  "Nenhum": "None",
- "Voltar": "Back"
+ "Voltar": "Back",
+ "Data": "Date",
+ "Parcelamento": "Installments",
+ "Nota": "Note",
+ "Descrição (opcional)": "Description (optional)",
+ "gasto": "spent",
+ "Passou": "Over",
+ "Dia": "Day",
+ "Usado": "Used",
+ "Média/dia": "Avg/day",
+ "Previsão": "Forecast"
 });
