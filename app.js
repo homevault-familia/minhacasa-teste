@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.58';
+var VERSAO = '2.35.59';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -2255,11 +2255,11 @@ function painelRel3(per, TT, X) {
   var somaP = cs.reduce(function (a, o) { return a + o.v; }, 0), fat = cs.slice(0, 4);
   if (cs.length > 4) fat.push({ c: { nome: T('Outras'), cor: '#cbd5e1' }, v: cs.slice(4).reduce(function (a, o) { return a + o.v; }, 0), outras: true });
   var R = 34, C = 2 * Math.PI * R, off = 0, arcos = '';
-  fat.forEach(function (o) { var L = somaP > 0 ? o.v / somaP * C : 0; arcos += '<circle' + (o.outras ? '' : ' data-r3cat="' + o.c.id + '" style="cursor:pointer"') + ' cx="45" cy="45" r="' + R + '" fill="none" stroke="' + o.c.cor + '" stroke-width="13" stroke-dasharray="' + Math.max(L - 1.5, 0.5).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 45 45)"/>'; off += L; });
-  var don = '<div class="r3-c">' + cab('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M21 12a9 9 0 0 0-9-9"/>', T('Por categoria'), 'historico') +
+  fat.forEach(function (o) { var L = somaP > 0 ? o.v / somaP * C : 0; arcos += '<circle cx="45" cy="45" r="' + R + '" fill="none" stroke="' + o.c.cor + '" stroke-width="13" stroke-dasharray="' + Math.max(L - 1.5, 0.5).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 45 45)"/>'; off += L; });
+  var don = '<div class="r3-c">' + cab('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M21 12a9 9 0 0 0-9-9"/>', T('Por categoria'), '') +
     (somaP > 0 ? '<div class="r3-don"><svg viewBox="0 0 90 90" width="104" height="104" aria-hidden="true"><circle cx="45" cy="45" r="' + R + '" fill="none" stroke="#eef3ef" stroke-width="13"/>' + arcos +
       '<text x="45" y="45" text-anchor="middle" style="font-size:10.5px;font-weight:800;fill:#13261d">' + esc(semCent(Math.round(somaP))) + '</text><text x="45" y="56" text-anchor="middle" style="font-size:8px;fill:#64748b">' + T('Total') + '</text></svg>' +
-      '<div class="r3-leg">' + fat.map(function (o) { return '<div' + (o.outras ? '' : ' data-r3cat="' + o.c.id + '" style="cursor:pointer"') + '><i style="background:' + o.c.cor + '"></i><span>' + esc(o.outras ? o.c.nome : nomeVis(o.c)) + '</span><b>' + Math.round(o.v / somaP * 100) + '%</b></div>'; }).join('') + '</div></div>'
+      '<div class="r3-leg">' + fat.map(function (o) { return '<div><i style="background:' + o.c.cor + '"></i><span>' + esc(o.outras ? o.c.nome : nomeVis(o.c)) + '</span><b>' + Math.round(o.v / somaP * 100) + '%</b></div>'; }).join('') + '</div></div>'
       : '<div class="vazio" style="padding:20px 0">' + T('Sem gastos') + '</div>') + '</div>';
   // por cartão
   var tk = {}; TT.lista.forEach(function (l) { if (l.cat === PARC || l.valor <= 0) return; var k = cartaoPorId(l.cartao) ? l.cartao : '_sem'; tk[k] = (tk[k] || 0) + l.valor; });
