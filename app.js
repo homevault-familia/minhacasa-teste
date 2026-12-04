@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.56';
+var VERSAO = '2.35.57';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -2232,7 +2232,8 @@ function topoRel3() {
       '<button type="button" class="r3-bt" data-r3="pdf">' + SV('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>') + 'PDF</button></div>' +
     '<h2>' + T('Relatórios') + '</h2>' +
     '<div class="r3-tiles"><button type="button" class="r3-tile t1" data-r3="semana">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + T('Semanal') + '</button>' +
-      '<button type="button" class="r3-tile" data-r3="relcat">' + SV('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M21 12a9 9 0 0 0-9-9"/>') + T('Por categoria') + '</button>' +
+      // 03/12/2026: o relatório Por categoria saiu (a rosca e os Orçamentos do Início cobrem); no lugar, o Histórico
+      '<button type="button" class="r3-tile" data-r3="historico">' + SV('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>') + T('Histórico') + '</button>' +
       '<button type="button" class="r3-tile" data-r3="projecao">' + SV('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>') + T('Previsão') + '</button>' +
       '<button type="button" class="r3-tile" data-r3="completo">' + SV('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>') + T('Completo') + '</button></div>' +
     '<div class="r3-per"><button type="button" class="r3-pill" data-r3="per">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + esc(rot) + ' <i aria-hidden="true"></i></button></div>';
@@ -2254,11 +2255,11 @@ function painelRel3(per, TT, X) {
   var somaP = cs.reduce(function (a, o) { return a + o.v; }, 0), fat = cs.slice(0, 4);
   if (cs.length > 4) fat.push({ c: { nome: T('Outras'), cor: '#cbd5e1' }, v: cs.slice(4).reduce(function (a, o) { return a + o.v; }, 0), outras: true });
   var R = 34, C = 2 * Math.PI * R, off = 0, arcos = '';
-  fat.forEach(function (o) { var L = somaP > 0 ? o.v / somaP * C : 0; arcos += '<circle cx="45" cy="45" r="' + R + '" fill="none" stroke="' + o.c.cor + '" stroke-width="13" stroke-dasharray="' + Math.max(L - 1.5, 0.5).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 45 45)"/>'; off += L; });
-  var don = '<div class="r3-c">' + cab('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M21 12a9 9 0 0 0-9-9"/>', T('Por categoria'), 'relcat') +
+  fat.forEach(function (o) { var L = somaP > 0 ? o.v / somaP * C : 0; arcos += '<circle' + (o.outras ? '' : ' data-r3cat="' + o.c.id + '" style="cursor:pointer"') + ' cx="45" cy="45" r="' + R + '" fill="none" stroke="' + o.c.cor + '" stroke-width="13" stroke-dasharray="' + Math.max(L - 1.5, 0.5).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 45 45)"/>'; off += L; });
+  var don = '<div class="r3-c">' + cab('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M21 12a9 9 0 0 0-9-9"/>', T('Por categoria'), 'historico') +
     (somaP > 0 ? '<div class="r3-don"><svg viewBox="0 0 90 90" width="104" height="104" aria-hidden="true"><circle cx="45" cy="45" r="' + R + '" fill="none" stroke="#eef3ef" stroke-width="13"/>' + arcos +
       '<text x="45" y="45" text-anchor="middle" style="font-size:10.5px;font-weight:800;fill:#13261d">' + esc(semCent(Math.round(somaP))) + '</text><text x="45" y="56" text-anchor="middle" style="font-size:8px;fill:#64748b">' + T('Total') + '</text></svg>' +
-      '<div class="r3-leg">' + fat.map(function (o) { return '<div><i style="background:' + o.c.cor + '"></i><span>' + esc(o.outras ? o.c.nome : nomeVis(o.c)) + '</span><b>' + Math.round(o.v / somaP * 100) + '%</b></div>'; }).join('') + '</div></div>'
+      '<div class="r3-leg">' + fat.map(function (o) { return '<div' + (o.outras ? '' : ' data-r3cat="' + o.c.id + '" style="cursor:pointer"') + '><i style="background:' + o.c.cor + '"></i><span>' + esc(o.outras ? o.c.nome : nomeVis(o.c)) + '</span><b>' + Math.round(o.v / somaP * 100) + '%</b></div>'; }).join('') + '</div></div>'
       : '<div class="vazio" style="padding:20px 0">' + T('Sem gastos') + '</div>') + '</div>';
   // por cartão
   var tk = {}; TT.lista.forEach(function (l) { if (l.cat === PARC || l.valor <= 0) return; var k = cartaoPorId(l.cartao) ? l.cartao : '_sem'; tk[k] = (tk[k] || 0) + l.valor; });
@@ -2310,7 +2311,10 @@ function painelRel3(per, TT, X) {
     var c = $('r3-corpo'); if (!c) return;
     c.onclick = function (e) {
       var h = e.target.closest && e.target.closest('[data-r3heat]'); if (h) { S.relHeat = h.dataset.r3heat; renderizarRelatorio(); return; }
-      var g = e.target.closest && e.target.closest('[data-r3go]'); if (g) irPara(g.dataset.r3go);
+      var ca = e.target.closest && e.target.closest('[data-r3cat]');
+      if (ca) { S.histCat = ca.getAttribute('data-r3cat'); S.histVista = 'lista'; S.histCartao = null; irPara('historico'); return; }
+      var g = e.target.closest && e.target.closest('[data-r3go]');
+      if (g) { if (g.dataset.r3go === 'historico') { S.histCat = ''; S.histVista = usaCartoes() ? 'cartoes' : 'lista'; } irPara(g.dataset.r3go); }
     };
   }, 0);
   return html;
