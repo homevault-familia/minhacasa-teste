@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.57';
+var VERSAO = '2.35.58';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -2165,7 +2165,7 @@ function estiloRel3() {
     '#r3 .r3-marca{flex:1;min-width:0}#r3 .r3-marca b{display:block;font-size:19px;font-weight:800;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#r3 .r3-marca small{display:block;font-size:11px;color:rgba(255,255,255,.82)}' +
     '#r3 .r3-bt{display:flex;align-items:center;gap:6px;height:38px;min-width:38px;justify-content:center;padding:0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}#r3 .r3-bt svg{width:18px;height:18px}' +
     '#r3 h2{margin:8px 0 10px;font-size:28px;font-weight:800;color:#fff;letter-spacing:-.5px}' +
-    '#r3 .r3-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#r3 .r3-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;border-radius:14px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.9);color:#1f5c43;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}#r3 .r3-tile svg{width:22px;height:22px}' +
+    '#r3 .r3-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#r3 .r3-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;border-radius:14px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.9);color:#1f5c43;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}#r3 .r3-tile svg{width:22px;height:22px}' +
     '#r3 .r3-tile.t1{background:#e6e4fb;color:#3c3489}' +
     '#r3 .r3-per{display:flex;justify-content:center;margin:12px 0 4px}#r3 .r3-pill{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #d6e9dd;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;color:#14261c;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1)}#r3 .r3-pill svg{width:17px;height:17px;color:#1f5c43}#r3 .r3-pill i{width:7px;height:7px;border-right:2px solid #14261c;border-bottom:2px solid #14261c;transform:rotate(45deg) translateY(-2px);display:inline-block}' +
     '.r3-hero{display:flex;gap:12px;align-items:stretch;background:linear-gradient(160deg,#0f3d2a,#1d5a40);border-radius:20px;padding:16px;color:#fff;box-shadow:0 8px 20px rgba(10,50,32,.25);margin-bottom:12px}' +
@@ -2232,8 +2232,8 @@ function topoRel3() {
       '<button type="button" class="r3-bt" data-r3="pdf">' + SV('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>') + 'PDF</button></div>' +
     '<h2>' + T('Relatórios') + '</h2>' +
     '<div class="r3-tiles"><button type="button" class="r3-tile t1" data-r3="semana">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + T('Semanal') + '</button>' +
-      // 03/12/2026: o relatório Por categoria saiu (a rosca e os Orçamentos do Início cobrem); no lugar, o Histórico
-      '<button type="button" class="r3-tile" data-r3="historico">' + SV('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>') + T('Histórico') + '</button>' +
+      // 03/12/2026: o relatório Por categoria saiu; o Histórico também não (já está na barra de baixo): ficam três atalhos
+
       '<button type="button" class="r3-tile" data-r3="projecao">' + SV('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>') + T('Previsão') + '</button>' +
       '<button type="button" class="r3-tile" data-r3="completo">' + SV('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>') + T('Completo') + '</button></div>' +
     '<div class="r3-per"><button type="button" class="r3-pill" data-r3="per">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + esc(rot) + ' <i aria-hidden="true"></i></button></div>';
