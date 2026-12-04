@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.59';
+var VERSAO = '2.35.60';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -678,6 +678,7 @@ function carregando(txt) { $('ld-txt').textContent = txt || T('Carregando…'); 
 function irPara(tela) {
   if (!S.chave) return;
   if (tela === 'add' && !S.add.editId && somenteLeitura()) { avisarSomenteLeitura(); return; }
+  if (tela === 'wrap') criarTelaWrap();
   $('tela-login').classList.remove('ativa');
   $('app-loading').style.display = 'none';
   $('nav').style.display = '';
@@ -688,12 +689,12 @@ function irPara(tela) {
   document.body.classList.toggle('home-add', home);
   $('tela-add').classList.toggle('modo-home', home);
   if (home) { montarHome(); $('tela-add').classList.add('ativa'); }
-  var SUBREL = { categoria: 1, semana: 1, relcat: 1, projecao: 1 }; // 30/11/2026: o ‹ volta para onde você estava (Início ou Relatórios)
+  var SUBREL = { categoria: 1, semana: 1, relcat: 1, projecao: 1, wrap: 1 }; // 30/11/2026: o ‹ volta para onde você estava (Início ou Relatórios)
   if (tela === 'ajustes' && S.tela !== 'ajustes') S.ajPg = null; // 01/12/2026: Ajustes sempre abre na lista
   if (SUBREL[tela] && !SUBREL[S.tela]) S.voltarRel = S.tela && S.tela !== 'add' ? S.tela : 'relatorio';
   S.tela = tela;
   document.body.classList.toggle('na-tela-add', tela === 'add');
-  var navMap = { categoria: 'relatorio', semana: 'relatorio', relcat: 'relatorio', projecao: 'relatorio' };
+  var navMap = { categoria: 'relatorio', semana: 'relatorio', relcat: 'relatorio', projecao: 'relatorio', wrap: 'relatorio' };
   if (tela === 'semana') { S.semOff = 0; S.semCic = 0; S.semAberta = false; }
   qsa('.nav button').forEach(function (b) { b.classList.remove('active'); });
   var nb = $('nb-' + (navMap[tela] || tela)); if (nb) nb.classList.add('active');
@@ -714,6 +715,7 @@ function renderTela() { dCont('render ' + S.tela);
   else if (t === 'projecao') atualizarProjecao();
   else if (t === 'ajustes') renderAjustes();
   else if (t === 'semana') renderizarSemana();
+  else if (t === 'wrap') renderWrap();
 }
 var _rt;
 function renderLogo() { clearTimeout(_rt); _rt = setTimeout(function () { if (!S.render1) { S.render1 = 1; diag('1º desenho da tela ' + S.tela); } renderTela(); }, 60); }
@@ -863,6 +865,7 @@ function estiloInicio2() {
 }
 function renderInicio2(TT, p) {
   estiloInicio2();
+  setTimeout(cartaoWrapInicio, 0);
   var tela = $('tela-inicio'), box = $('ini2');
   if (!box) {
     box = document.createElement('div'); box.id = 'ini2';
@@ -2152,6 +2155,159 @@ function renderizarRelatorio() {
   };
 }
 
+// ═════ Retrospectiva do ano (03/12/2026) ═════
+// Aparece em dezembro e janeiro: atalho nos Relatórios e um cartão no Início em dezembro (some depois de aberto ou fechado).
+// "Economizou" = quanto ficou abaixo do limite somando os períodos fechados do ano (o app não registra entradas de dinheiro).
+function anoWrap() { var h = hoje(); return +h.slice(5, 7) === 1 ? +h.slice(0, 4) - 1 : +h.slice(0, 4); }
+function wrapAtivo() { var m = +hoje().slice(5, 7); return m === 12 || m === 1 || /[?&]wrap\b/.test(location.search); }
+function cartaoWrapInicio() {
+  var ini = $('ini2'); if (!ini) return;
+  var velho = $('i2-wrap'); if (velho) velho.parentNode.removeChild(velho);
+  var Y = anoWrap(), chave = 'mc_wrap_visto_' + Y;
+  if (+hoje().slice(5, 7) !== 12 || lsGet(chave)) return;
+  criarTelaWrap(); // traz o estilo do cartão
+  var c = document.createElement('div'); c.id = 'i2-wrap';
+  c.innerHTML = '<button type="button" class="w-ab">🏆 <span><b>' + T('Sua retrospectiva {a} está pronta', { a: Y }) + '</b><small>' + T('Um olhar sobre o seu ano nas finanças') + '</small></span><em aria-hidden="true">›</em></button><button type="button" class="w-x" aria-label="' + T('Fechar') + '">×</button>';
+  ini.appendChild(c);
+  c.querySelector('.w-ab').onclick = function () { lsSet(chave, '1'); irPara('wrap'); };
+  c.querySelector('.w-x').onclick = function () { lsSet(chave, '1'); c.parentNode.removeChild(c); };
+}
+function criarTelaWrap() {
+  if ($('tela-wrap')) return;
+  var t = document.createElement('div'); t.className = 'tela'; t.id = 'tela-wrap';
+  t.innerHTML = '<div id="wrap-topo"></div><div class="conteudo" id="wrap-corpo"></div>';
+  var ref = $('tela-semana'); ref.parentNode.insertBefore(t, ref);
+  if (!$('st-wrap')) {
+    var st = document.createElement('style'); st.id = 'st-wrap';
+    st.textContent = '#i2-wrap{position:relative;margin:0 0 12px}#i2-wrap .w-ab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #f6d97a;background:linear-gradient(135deg,#fff8dc,#fdeeb5);border-radius:18px;padding:12px 40px 12px 14px;font:inherit;font-size:22px;cursor:pointer;color:#5c3d00}' +
+      '#i2-wrap .w-ab span{flex:1;min-width:0}#i2-wrap .w-ab b{display:block;font-size:14.5px;font-weight:800}#i2-wrap .w-ab small{display:block;font-size:12px;opacity:.85}#i2-wrap .w-ab em{font-style:normal;font-size:22px}#i2-wrap .w-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;color:#7a5200;cursor:pointer}' +
+      '#tela-wrap{background:#eef5f0}#wrap-topo{position:relative;overflow:hidden;background:linear-gradient(165deg,#174d36 0%,#25704f 55%,#7cb895 100%);padding:calc(env(safe-area-inset-top) + 14px) 16px 26px;color:#fff;border-radius:0 0 28px 28px}' +
+      '#wrap-topo .wt-l{display:flex;align-items:center;gap:10px}#wrap-topo .wt-v{width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer}#wrap-topo .wt-l img{width:38px;height:38px;border-radius:11px}#wrap-topo .wt-l b{font-size:19px;font-weight:800}' +
+      '#wrap-topo h2{position:relative;margin:14px 0 4px;font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.6px;max-width:64%}#wrap-topo p{position:relative;margin:0;font-size:13.5px;opacity:.9;max-width:64%}#wrap-topo .tro{position:absolute;right:6px;bottom:8px;width:132px;height:132px}' +
+      '#wrap-topo .chip{display:inline-block;margin-top:10px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700}' +
+      '#tela-wrap .conteudo{padding-top:14px}.w-c{background:#fff;border:1px solid #e1ede5;border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(16,60,40,.05);margin-bottom:12px;min-width:0}' +
+      '.w-hero{display:flex;align-items:center;gap:12px}.w-hero .ic{width:52px;height:52px;border-radius:16px;background:#fff3c4;display:flex;align-items:center;justify-content:center;flex:none}.w-hero .ic svg{width:28px;height:28px;color:#e0a100}' +
+      '.w-hero small{display:block;font-size:13px;color:#3d5247}.w-hero b{display:block;font-size:28px;font-weight:800;color:#13261d;letter-spacing:-.6px;font-variant-numeric:tabular-nums}.w-hero .ch{margin-left:auto;align-self:flex-start;background:#d3efdd;color:#1f7a4d;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}.w-hero .ch.mau{background:#fbd5d2;color:#b42318}' +
+      '.w-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.w-3 .w-c{margin:0;padding:11px 10px}.w-3 svg{width:22px;height:22px;color:#1f5c43}.w-3 small{display:block;font-size:11.5px;color:#3d5247;margin-top:5px;line-height:1.25}.w-3 b{display:block;font-size:14.5px;font-weight:800;color:#13261d;font-variant-numeric:tabular-nums;margin-top:2px}' +
+      '.w-g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;margin-bottom:12px}.w-g2 > .w-c{margin:0}.w-col{display:flex;flex-direction:column;gap:10px}.w-col .w-c{margin:0;flex:1}' +
+      '.w-t{font-size:15px;font-weight:800;color:#13261d;margin-bottom:8px}.w-don{display:flex;flex-direction:column;align-items:center;gap:8px}.w-leg{width:100%}.w-leg div{display:flex;align-items:center;gap:6px;font-size:12px;padding:1.5px 0;color:#1f2d26}.w-leg i{width:9px;height:9px;border-radius:50%;flex:none}.w-leg span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.w-leg b{font-weight:700}' +
+      '.w-mes{display:flex;gap:9px;align-items:flex-start}.w-mes i{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}.w-mes i svg{width:19px;height:19px}.w-mes small{display:block;font-size:11.5px;color:#3d5247}.w-mes b{display:block;font-size:14.5px;font-weight:800;color:#13261d}.w-mes span{display:block;font-size:15px;font-weight:800;color:#13261d;font-variant-numeric:tabular-nums}' +
+      '.w-ev svg{display:block;width:100%;height:auto}.w-lst div{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:#1f2d26;padding:4px 0;line-height:1.35}.w-lst div i{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;margin-top:1px}' +
+      '.w-win{background:linear-gradient(160deg,#f3fbf5,#e3f3e9)}.w-op{background:linear-gradient(160deg,#fffaf0,#fdf0dc);border-color:#f6e2bf}' +
+      '.w-bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;background:#1f5c43;color:#fff;font:inherit;font-size:16px;font-weight:800;padding:15px;cursor:pointer;box-shadow:0 6px 16px rgba(31,92,67,.3);margin-bottom:8px}.w-bt svg{width:19px;height:19px}' +
+      '.w-nota{font-size:12px;color:#4b5a53;text-align:center;margin:4px 0 14px}';
+    document.head.appendChild(st);
+  }
+}
+function dadosWrap(Y) {
+  var ini = Y + '-01-01', fim = Y + '-12-31', hj = hoje(), ate = hj < fim ? hj : fim;
+  var L = lancamentos().filter(function (l) { return l.cat !== PARC && l.data >= ini && l.data <= ate; });
+  var meses = {}, cats = {}, porMesCat = {}, lugares = {};
+  L.forEach(function (l) {
+    var m = l.data.slice(0, 7); meses[m] = (meses[m] || 0) + l.valor; cats[l.cat] = (cats[l.cat] || 0) + l.valor;
+    porMesCat[m] = porMesCat[m] || {}; porMesCat[m][l.cat] = (porMesCat[m][l.cat] || 0) + l.valor;
+    if (l.valor > 0) { var g = lugarDe(l); lugares[g.chave] = lugares[g.chave] || { nome: g.nome, cat: l.cat, v: 0, n: 0 }; lugares[g.chave].v += l.valor; lugares[g.chave].n++; }
+  });
+  var ms = Object.keys(meses).sort(), total = L.reduce(function (a, l) { return a + l.valor; }, 0);
+  // períodos fechados do ano (com dados) contra o limite atual
+  var base = baseDisponivel(), prim = L.reduce(function (m, l) { return l.data < m ? l.data : m; }, '9999');
+  var pers = [], p = S.cfg.periodo;
+  if (p && p.inicio) {
+    if (p.fim < hj && p.fim >= ini && p.inicio >= prim.slice(0, 10)) pers.push(p);
+    periodosAnteriores(p, 14).forEach(function (q) { if (q.fim >= ini && q.inicio <= fim && q.fim < hj && q.fim >= prim) pers.push(q); });
+  }
+  var todos = lancamentos();
+  var ciclos = pers.map(function (q) { var g = todos.filter(function (l) { return l.cat !== PARC && l.data >= q.inicio && l.data <= q.fim; }).reduce(function (a, l) { return a + l.valor; }, 0); return { p: q, g: g }; })
+    .sort(function (a, b) { return a.p.inicio.localeCompare(b.p.inicio); });
+  var dentro = base > 0 ? ciclos.filter(function (c) { return c.g <= base; }).length : 0, seq = 0, melhor = 0;
+  ciclos.forEach(function (c) { if (base > 0 && c.g <= base) { seq++; melhor = Math.max(melhor, seq); } else seq = 0; });
+  var economia = base > 0 ? ciclos.reduce(function (a, c) { return a + (base - c.g); }, 0) : null;
+  // ano anterior (mesmo trecho do ano)
+  var antIni = (Y - 1) + '-01-01', antAte = (Y - 1) + ate.slice(4);
+  var antTot = todos.filter(function (l) { return l.cat !== PARC && l.data >= antIni && l.data <= antAte; }).reduce(function (a, l) { return a + l.valor; }, 0);
+  // categorias: primeira metade x segunda metade dos meses com dados
+  var varCat = [];
+  if (ms.length >= 2) {
+    var meio = Math.floor(ms.length / 2), A = ms.slice(0, meio), B = ms.slice(meio);
+    Object.keys(cats).forEach(function (c) {
+      var a = A.reduce(function (s, m) { return s + ((porMesCat[m] || {})[c] || 0); }, 0) / A.length, b = B.reduce(function (s, m) { return s + ((porMesCat[m] || {})[c] || 0); }, 0) / B.length;
+      if (a > 20 || b > 20) varCat.push({ c: c, a: a, b: b, d: a > 0 ? (b - a) / a * 100 : 100 });
+    });
+  }
+  return { Y: Y, L: L, meses: meses, ms: ms, total: total, cats: cats, lugares: lugares, base: base, ciclos: ciclos, dentro: dentro, seq: melhor, economia: economia, antTot: antTot, varCat: varCat };
+}
+function renderWrap() {
+  criarTelaWrap();
+  var Y = anoWrap(), D = dadosWrap(Y), topo = $('wrap-topo'), el = $('wrap-corpo');
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var nM = D.ms.length, mesNome = function (m) { return MESES[+m.slice(5, 7) - 1]; };
+  topo.innerHTML = '<div class="wt-l"><button type="button" class="wt-v" data-ir="relatorio" aria-label="' + T('Voltar') + '">‹</button><img src="icon.svg?v=2" alt=""><b>' + esc(S.cfg.nome || 'MinhaCasa') + '</b></div>' +
+    '<svg class="tro" viewBox="0 0 140 140" aria-hidden="true"><ellipse cx="70" cy="128" rx="58" ry="10" fill="#9fd4b8" opacity=".55"/><path d="M42 20h56v26a28 28 0 0 1-56 0z" fill="#f6c343" stroke="#d99a0b" stroke-width="3"/><path d="M42 28H26v8a18 18 0 0 0 18 18M98 28h16v8a18 18 0 0 1-18 18" fill="none" stroke="#d99a0b" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="62" y="73" width="16" height="22" fill="#e0a923"/><rect x="46" y="95" width="48" height="12" rx="3" fill="#d99a0b"/><rect x="40" y="105" width="60" height="12" rx="3" fill="#b98208"/><path d="M70 30l5 10 11 1.6-8 7.8 1.9 11L70 55.2 60.1 60.4 62 49.4l-8-7.8L65 40z" fill="#fff6c9"/>' +
+      '<path d="M22 14l4 9M118 14l-4 9M14 40h9M126 40h-9" stroke="#ffe27a" stroke-width="3.5" stroke-linecap="round"/></svg>' +
+    '<h2>' + T('Sua retrospectiva {a}', { a: Y }) + '</h2><p>' + T('Um olhar sobre o seu ano nas finanças') + '</p>' +
+    (nM && nM < 12 ? '<span class="chip">' + (nM === 1 ? T('Até agora · 1 mês de dados') : T('Até agora · {n} meses de dados', { n: nM })) + '</span>' : '');
+  if (!D.L.length) { el.innerHTML = '<div class="w-c vazio">' + T('Ainda não há lançamentos neste ano.') + '</div>'; return; }
+  // destaque: economia (ou total gasto se não houver limite/período fechado)
+  var temEco = D.economia !== null && D.ciclos.length, cmp = D.antTot > 0 ? (D.total - D.antTot) / D.antTot * 100 : null;
+  var hero = '<div class="w-c w-hero"><span class="ic">' + SV('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>') + '</span><div><small>' + (temEco ? (D.economia >= 0 ? T('Ficou abaixo do limite') : T('Passou do limite')) : T('Total gasto')) + '</small><b>' + formatar(temEco ? Math.abs(D.economia) : D.total) + '</b></div>' +
+    (cmp !== null ? '<span class="ch' + (cmp > 0 ? ' mau' : '') + '">' + (cmp > 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(cmp)) + '% ' + T('vs. {a}', { a: Y - 1 }) + '</span>' : '') + '</div>';
+  var tres = '<div class="w-3"><div class="w-c">' + SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>') + '<small>' + T('Dentro do orçamento') + '</small><b>' + (D.base > 0 && D.ciclos.length ? T('{d} de {n}', { d: D.dentro, n: D.ciclos.length }) : '—') + '</b></div>' +
+    '<div class="w-c">' + SV('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>') + '<small>' + T('Total gasto') + '</small><b>' + semCent(Math.round(D.total)) + '</b></div>' +
+    '<div class="w-c">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + '<small>' + T('Média por mês') + '</small><b>' + semCent(Math.round(D.total / Math.max(1, nM))) + '</b></div></div>';
+  // categorias
+  var cs = catsComuns().map(function (c) { return { c: c, v: D.cats[c.id] || 0 }; }).filter(function (o) { return o.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+  var soma = cs.reduce(function (a, o) { return a + o.v; }, 0), fat = cs.slice(0, 4);
+  if (cs.length > 4) fat.push({ c: { nome: T('Outras'), cor: '#cbd5e1' }, v: cs.slice(4).reduce(function (a, o) { return a + o.v; }, 0), outras: true });
+  var R = 34, C = 2 * Math.PI * R, off = 0, arcos = '';
+  fat.forEach(function (o) { var Lg = soma > 0 ? o.v / soma * C : 0; arcos += '<circle cx="45" cy="45" r="' + R + '" fill="none" stroke="' + o.c.cor + '" stroke-width="14" stroke-dasharray="' + Math.max(Lg - 1.5, .5).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 45 45)"/>'; off += Lg; });
+  var top1 = fat[0];
+  var don = '<div class="w-c"><div class="w-t">' + T('Onde mais gastou') + '</div><div class="w-don"><svg viewBox="0 0 90 90" width="112" height="112" aria-hidden="true">' + arcos +
+    (top1 ? '<text x="45" y="43" text-anchor="middle" style="font-size:6.5px;fill:#3d5247">' + esc((function (n) { return n.length > 11 ? n.slice(0, 10) + '…' : n; })(top1.outras ? top1.c.nome : nomeVis(top1.c))) + '</text><text x="45" y="55" text-anchor="middle" style="font-size:13px;font-weight:800;fill:#13261d">' + Math.round(top1.v / soma * 100) + '%</text>' : '') + '</svg>' +
+    '<div class="w-leg">' + fat.map(function (o) { return '<div><i style="background:' + o.c.cor + '"></i><span>' + esc(o.outras ? o.c.nome : nomeVis(o.c)) + '</span><b>' + Math.round(o.v / soma * 100) + '%</b></div>'; }).join('') + '</div></div></div>';
+  // mês em andamento não entra em mais caro/mais barato (ainda está incompleto), a não ser que seja o único
+  var mAtual = hoje().slice(0, 7), completos = D.ms.filter(function (m) { return m !== mAtual; }); if (!completos.length) completos = D.ms.slice();
+  var ordM = completos.sort(function (a, b) { return D.meses[b] - D.meses[a]; }), maior = ordM[0], menor = ordM[ordM.length - 1];
+  var col = '<div class="w-col"><div class="w-c w-mes"><i style="background:#fdecec;color:#c0392b">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + '</i><div><small>' + T('Mês mais caro') + '</small><b>' + esc(mesNome(maior)) + '</b><span>' + semCent(Math.round(D.meses[maior])) + '</span></div></div>' +
+    (ordM.length > 1 ? '<div class="w-c w-mes"><i style="background:#e4f2e9;color:#1f7a4d">' + SV('<path d="M12 5v14M6 13l6 6 6-6"/>') + '</i><div><small>' + T('Mês mais barato') + '</small><b>' + esc(mesNome(menor)) + '</b><span>' + semCent(Math.round(D.meses[menor])) + '</span></div></div>' : '') + '</div>';
+  // evolução mês a mês
+  var W = 320, H = 120, b0 = 96, mx = Math.max.apply(null, D.ms.map(function (m) { return D.meses[m]; }).concat([1])), bw = 16, passo = (W - 10) / 12;
+  var ev = '';
+  for (var i = 0; i < 12; i++) {
+    var mk = Y + '-' + (i < 9 ? '0' : '') + (i + 1), v = D.meses[mk] || 0, x = 5 + i * passo + (passo - bw) / 2, h = v > 0 ? Math.max(4, (b0 - 14) * v / mx) : 4;
+    var cor = mk === maior ? '#f4a4a0' : mk === menor && ordM.length > 1 ? '#8fd5a6' : v > 0 ? '#2f7d58' : '#e3ebe6';
+    ev += '<rect x="' + x.toFixed(1) + '" y="' + (b0 - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="4" fill="' + cor + '"/>' +
+      '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (b0 + 13) + '" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#4b5a53">' + esc(MESES_C[i].slice(0, 3)) + '</text>' +
+      (v > 0 ? '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (b0 - h - 4).toFixed(1) + '" text-anchor="middle" style="font-size:8px;font-weight:700;fill:#26362e">' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v)) + '</text>' : '');
+  }
+  var evo = '<div class="w-c w-ev"><div class="w-t">' + T('Mês a mês') + '</div><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + ev + '</svg></div>';
+  // conquistas
+  var wins = [];
+  if (temEco && D.economia > 0) wins.push(T('Ficou {v} abaixo do limite somando os períodos', { v: formatar(D.economia) }));
+  if (D.base > 0 && D.ciclos.length) wins.push(T('Dentro do orçamento em {d} de {n} períodos', { d: D.dentro, n: D.ciclos.length }));
+  if (D.seq >= 2) wins.push(T('{n} períodos seguidos sem passar do limite', { n: D.seq }));
+  var caiu = D.varCat.filter(function (x) { return x.d < -5; }).sort(function (a, b) { return a.d - b.d; })[0];
+  if (caiu) wins.push(T('{c}: gasto por mês caiu {p}%', { c: NOME(caiu.c), p: Math.round(-caiu.d) }));
+  if (ordM.length > 1) wins.push(T('Mês mais econômico: {m} ({v})', { m: mesNome(menor), v: semCent(Math.round(D.meses[menor])) }));
+  if (cmp !== null && cmp < 0) wins.push(T('Gastou {p}% menos que no mesmo trecho de {a}', { p: Math.round(-cmp), a: Y - 1 }));
+  if (!wins.length) wins.push(T('Começou a registrar os gastos da casa: o primeiro passo para ter um plano'));
+  // oportunidades
+  var ops = [], subiu = D.varCat.filter(function (x) { return x.d > 10; }).sort(function (a, b) { return (b.b - b.a) - (a.b - a.a); })[0];
+  if (subiu) ops.push(T('{c} subiu {p}% por mês: voltar ao nível do começo do ano guarda cerca de {v} por mês', { c: NOME(subiu.c), p: Math.round(subiu.d), v: semCent(Math.round(subiu.b - subiu.a)) }));
+  var lug = Object.keys(D.lugares).map(function (k) { return D.lugares[k]; }).sort(function (a, b) { return b.v - a.v; })[0];
+  if (lug) ops.push(T('{l} foi onde mais gastou: {v} em {n} idas. Cortar uma ida por mês faz diferença', { l: lug.nome, v: semCent(Math.round(lug.v)), n: lug.n }));
+  if (cs[0]) ops.push(T('Reduzir 10% em {c} guardaria cerca de {v} por ano', { c: nomeVis(cs[0].c), v: semCent(Math.round(cs[0].v / Math.max(1, nM) * 12 * 0.1)) }));
+  var lista = function (arr, cor, sinal) { return '<div class="w-lst">' + arr.map(function (t) { return '<div><i style="background:' + cor + '">' + sinal + '</i><span>' + esc(t) + '</span></div>'; }).join('') + '</div>'; };
+  el.innerHTML = '<div id="wrap-ex">' + hero + tres + '<div class="w-g2">' + don + col + '</div>' + evo +
+    '<div class="w-c w-win"><div class="w-t">🌱 ' + T('Suas conquistas no ano') + '</div>' + lista(wins, '#2f9a62', '✓') + '</div>' +
+    '<div class="w-c w-op"><div class="w-t">💡 ' + T('Oportunidades de economia') + '</div>' + lista(ops, '#e0a100', '!') + '</div></div>' +
+    '<button type="button" class="w-bt" id="wrap-share">' + SV('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>') + T('Compartilhar a retrospectiva') + '</button>' +
+    '<div class="w-nota">' + T('“Abaixo do limite” compara o gasto de cada período fechado com o limite atual. O app não registra salário nem entradas.') + '</div>';
+  $('wrap-share').onclick = function () {
+    var st = $('st-wrap'), ex = $('wrap-ex');
+    abrirFolha(T('Retrospectiva {a}', { a: Y }), '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:0 0 14px;background:#eef5f0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#13261d}#conteudo{padding:14px}' + st.textContent + '</style></head><body><div id="wrap-topo">' + topo.innerHTML.replace(/<button[^>]*wt-v[^>]*>.*?<\/button>/, '') + '</div><div id="conteudo">' + ex.innerHTML + '</div></body></html>');
+  };
+}
 // ═════ Relatórios no modelo do Luiz (03/12/2026) ═════
 // Tudo numa tela: total do período, disponível e média/dia; rosca por categoria; por cartão; top 5; semana a semana com a meta;
 // mapa de calor do período (por dia ou por semana) com o maior gasto.
@@ -2165,7 +2321,7 @@ function estiloRel3() {
     '#r3 .r3-marca{flex:1;min-width:0}#r3 .r3-marca b{display:block;font-size:19px;font-weight:800;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#r3 .r3-marca small{display:block;font-size:11px;color:rgba(255,255,255,.82)}' +
     '#r3 .r3-bt{display:flex;align-items:center;gap:6px;height:38px;min-width:38px;justify-content:center;padding:0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}#r3 .r3-bt svg{width:18px;height:18px}' +
     '#r3 h2{margin:8px 0 10px;font-size:28px;font-weight:800;color:#fff;letter-spacing:-.5px}' +
-    '#r3 .r3-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#r3 .r3-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;border-radius:14px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.9);color:#1f5c43;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}#r3 .r3-tile svg{width:22px;height:22px}' +
+    '#r3 .r3-tiles{display:flex;gap:8px}#r3 .r3-tiles .r3-tile{flex:1 1 0;min-width:0}#r3 .r3-tile.t-wrap{background:#fff3c4;color:#7a5200;border-color:#f6d97a}#r3 .r3-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;border-radius:14px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.9);color:#1f5c43;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}#r3 .r3-tile svg{width:22px;height:22px}' +
     '#r3 .r3-tile.t1{background:#e6e4fb;color:#3c3489}' +
     '#r3 .r3-per{display:flex;justify-content:center;margin:12px 0 4px}#r3 .r3-pill{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #d6e9dd;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;color:#14261c;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1)}#r3 .r3-pill svg{width:17px;height:17px;color:#1f5c43}#r3 .r3-pill i{width:7px;height:7px;border-right:2px solid #14261c;border-bottom:2px solid #14261c;transform:rotate(45deg) translateY(-2px);display:inline-block}' +
     '.r3-hero{display:flex;gap:12px;align-items:stretch;background:linear-gradient(160deg,#0f3d2a,#1d5a40);border-radius:20px;padding:16px;color:#fff;box-shadow:0 8px 20px rgba(10,50,32,.25);margin-bottom:12px}' +
@@ -2233,9 +2389,11 @@ function topoRel3() {
     '<h2>' + T('Relatórios') + '</h2>' +
     '<div class="r3-tiles"><button type="button" class="r3-tile t1" data-r3="semana">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + T('Semanal') + '</button>' +
       // 03/12/2026: o relatório Por categoria saiu; o Histórico também não (já está na barra de baixo): ficam três atalhos
+      // Retrospectiva: quarto atalho só em dezembro e janeiro
 
       '<button type="button" class="r3-tile" data-r3="projecao">' + SV('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>') + T('Previsão') + '</button>' +
-      '<button type="button" class="r3-tile" data-r3="completo">' + SV('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>') + T('Completo') + '</button></div>' +
+      '<button type="button" class="r3-tile" data-r3="completo">' + SV('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>') + T('Completo') + '</button>' +
+      (wrapAtivo() ? '<button type="button" class="r3-tile t-wrap" data-r3="wrap">' + SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>') + T('Retrospectiva') + '</button>' : '') + '</div>' +
     '<div class="r3-per"><button type="button" class="r3-pill" data-r3="per">' + SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>') + esc(rot) + ' <i aria-hidden="true"></i></button></div>';
   tela.classList.toggle('r3-per', !!S.relPerOn);
 }
