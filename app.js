@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.53';
+var VERSAO = '2.35.54';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -1615,6 +1615,7 @@ function montarRegistrar2() {
   $('inp-desc').setAttribute('rows', '1'); $('inp-desc').placeholder = T('Nota (opcional)');
   // Nota antes do parcelamento, como no modelo (Cartão, Data, Nota)
   body.insertBefore(cDesc, $('card-parc'));
+  body.insertBefore($('card-cartao'), cData); // 03/12/2026: ordem pedida: Cartão, Data, Nota
   // seletor com setas, como no modelo
   var tb = function (k, ic, txt) { var b = document.querySelector('#add-tipo [data-addtipo="' + k + '"]'); if (b) b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic + '</svg>' + T(txt); };
   tb('compra', '<path d="M4 17L10 11l4 4 6-7"/><path d="M15 8h5v5"/>', 'Gasto');
