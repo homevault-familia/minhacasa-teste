@@ -1454,5 +1454,12 @@ MCI18N.add('en', {
  "Período encerrado": "Period ended",
  "Salvar e fechar": "Save and close",
  "Período e orçamento salvos": "Period and budget saved",
- "Confira as datas sugeridas e toque em Salvar e fechar": "Check the suggested dates and tap Save and close"
+ "Confira as datas sugeridas e toque em Salvar e fechar": "Check the suggested dates and tap Save and close",
+ "Todas": "All",
+ "Buscar": "Search",
+ "Loja, categoria ou valor": "Store, category or amount",
+ "Limpar": "Clear",
+ "Gastos": "Expenses",
+ "Devoluções": "Refunds",
+ "Líquido": "Net"
 });
