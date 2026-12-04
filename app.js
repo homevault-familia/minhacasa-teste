@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.60';
+var VERSAO = '2.35.61';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -3908,7 +3908,12 @@ var AJ_GRUPOS = [['Sua casa', ['casa', 'idioma', 'membros', 'convidar']], ['Orç
 function estiloAjLista() {
   if ($('st-ajl')) return;
   var st = document.createElement('style'); st.id = 'st-ajl';
-  st.textContent = '#aj-menu .ajl-gp{font-size:12.5px;font-weight:700;letter-spacing:.3px;color:#64748b;margin:16px 6px 7px;text-transform:uppercase}#aj-menu .ajl-gp:first-child{margin-top:4px}' +
+  st.textContent = '#tela-ajustes{background:#eef5f0}#tela-ajustes .topo-add{background:linear-gradient(165deg,#174d36 0%,#25704f 60%,#3d8f68 100%)!important;border-radius:0 0 26px 26px;padding-bottom:22px!important;box-shadow:0 8px 20px rgba(10,50,32,.18)}#tela-ajustes .topo-add h2{font-size:26px!important;letter-spacing:-.4px}' +
+    '#aj-menu .ajl-ls{background:#fff!important;border:1px solid #e1ede5!important;border-radius:20px!important;padding:0!important;overflow:hidden;margin-bottom:14px;box-shadow:0 2px 10px rgba(16,60,40,.05)}' +
+    '#aj-menu .ajl-ls .ajl-gp{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:11px 16px;background:#e4f1e8;color:#1f2d26!important;font-size:15.5px!important;font-weight:800!important;text-transform:none!important;letter-spacing:0!important}' +
+    '#aj-menu .ajl-ls .ajl-rw{padding:11px 16px;border-bottom:1px solid #eef3ef}#aj-menu .ajl-ls .ajl-rw:last-child{border-bottom:0}' +
+    '#aj-menu .ajl-ls .ajl-ic{width:40px!important;height:40px!important;border-radius:50%!important}#aj-menu .ajl-ls .ajl-ic svg{width:21px!important;height:21px!important}#aj-menu .ajl-ls .ajl-n{font-weight:800!important;color:#13261d!important}' +
+    '#aj-menu .ajl-gp{font-size:12.5px;font-weight:700;letter-spacing:.3px;color:#64748b;margin:16px 6px 7px;text-transform:uppercase}#aj-menu .ajl-gp:first-child{margin-top:4px}' +
     '#aj-menu .ajl-ls{background:#fff;border:1px solid #eef1f5;border-radius:16px;padding:0 14px}' +
     '.ajl-rw{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;border-bottom:1px solid #f1f4f8;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.ajl-rw:last-child{border-bottom:0}' +
     '.ajl-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}.ajl-ic svg{width:19px;height:19px}' +
@@ -3969,9 +3974,11 @@ function montarMenuAjustes() {
   menu.innerHTML = AJ_GRUPOS.map(function (g) {
     var itens = g[1].filter(function (k) { return k === 'novidades' ? !!$('aj-novidades') : tem[k] && (k !== 'teste' || testeVisivel); });
     if (!itens.length) return '';
-    return '<div class="ajl-gp">' + T(g[0]) + '</div><div class="ajl-ls">' + itens.map(function (k) {
+    // 03/12/2026: cada grupo num cartão com faixa verde no topo e linhas separando, como o Histórico
+    var icG = { 'Sua casa': '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', 'Orçamento': '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h2"/><path d="M3 9.5h18"/>', 'Automação': '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', 'Dados e conta': '<rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>' }[g[0]] || '';
+    return '<div class="ajl-ls"><div class="ajl-gp"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icG + '</svg>' + T(g[0]) + '</div>' + itens.map(function (k) {
       var d = k === 'novidades' ? { t: 'Novidades do app', ic: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/>', cor: '#D4537E' } : AJ_PG[k];
-      return '<button type="button" class="ajl-rw" data-ajpg="' + k + '"><span class="ajl-ic" style="background:' + d.cor + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d.ic + '</svg></span>' +
+      return '<button type="button" class="ajl-rw" data-ajpg="' + k + '"><span class="ajl-ic" style="background:' + alfa(d.cor, '1f') + ';color:' + d.cor + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d.ic + '</svg></span>' +
         '<span class="ajl-n">' + T(d.t) + '</span><span class="ajl-v">' + esc(val[k] || '') + '</span><span class="ajl-ch" aria-hidden="true">›</span></button>';
     }).join('') + '</div>';
   }).join('');
