@@ -26,7 +26,7 @@ var T = I18N.T;
 })();
 I18N.traduzirPagina(document.body);
 
-var VERSAO = '2.35.50';
+var VERSAO = '2.35.51';
 // Ao mudar a VERSAO com algo que o usuário percebe, acrescente uma entrada NO TOPO de NOVIDADES (20/11/2026).
 var NOVIDADES = [
   { v: '2.35.0', d: '23/11/2026', itens: [
@@ -833,6 +833,10 @@ function estiloInicio2() {
   if ($('st-ini2')) return;
   var st = document.createElement('style'); st.id = 'st-ini2';
   st.textContent = '#tela-inicio{background:#eef5f0}#tela-inicio > .topo{display:none!important}#tela-inicio .acao-grid{display:none!important}' +
+    // 03/12/2026: fora do modelo: aviso de período, cartão da semana e gráfico por dia (o aviso virou a pílula do período em laranja)
+    '#tela-inicio #aviso-periodo,#tela-inicio #sem-card-wrap{display:none!important}#tela-inicio .card:has(#barras-div){display:none!important}' +
+    '#ini2 .i2-pill{white-space:nowrap}#ini2 .i2-dia{white-space:nowrap}#tela-inicio .i2-cfg input[type=date]{min-width:0}#ini2 .i2-pill.fim{background:#f59e0b;color:#fff}#ini2 .i2-pill.fim i{border-color:#fff}' +
+    '#tela-inicio .i2-cfg{margin:0 14px 12px;border-radius:20px;background:linear-gradient(160deg,#0f3d2a,#1d5a40)!important;color:#fff;box-shadow:0 8px 20px rgba(10,50,32,.25)}' +
     '#ini2{background:linear-gradient(170deg,#174d36 0%,#2a7653 52%,#eef5f0 52.1%);padding:calc(env(safe-area-inset-top) + 14px) 14px 2px}' +
     '#ini2 .i2-top{display:flex;align-items:center;gap:11px}#ini2 .i2-logo{width:46px;height:46px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none}' +
     '#ini2 .i2-marca{flex:1;min-width:0}#ini2 .i2-marca b{display:block;font-size:21px;font-weight:800;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ini2 .i2-marca small{display:block;font-size:12px;color:rgba(255,255,255,.82)}' +
@@ -860,10 +864,13 @@ function renderInicio2(TT, p) {
   if (!box) {
     box = document.createElement('div'); box.id = 'ini2';
     tela.insertBefore(box, tela.querySelector('.topo'));
+    // o editor de período e orçamento ficava dentro do topo antigo (escondido): vem para logo abaixo do painel
+    var tc = $('topo-config'); if (tc) { tc.classList.add('i2-cfg'); box.parentNode.insertBefore(tc, tela.querySelector('.topo')); }
     box.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-i2]'); if (!b) return;
       var k = b.dataset.i2;
-      if (k === 'per' || k === 'orc') { var bc = $('btn-config-top'); if (bc) bc.click(); }
+      if (k === 'novoper' && $('btn-novo-periodo')) { $('btn-novo-periodo').click(); return; }
+      if (k === 'per' || k === 'orc' || k === 'novoper') { var bc = $('btn-config-top'); if (bc) bc.click(); }
       else if (k === 'nov') mostrarNovidades(true);
       else if (k === 'conta') irPara('ajustes');
     };
@@ -880,7 +887,8 @@ function renderInicio2(TT, p) {
   box.innerHTML = '<div class="i2-top"><img src="icon.svg?v=2" alt="" class="i2-logo"><div class="i2-marca"><b>' + esc(c.nome || 'MinhaCasa') + '</b><small>' + T('Seu dinheiro mais simples, juntos.') + '</small></div>' +
       '<button type="button" class="i2-ic" data-i2="nov" aria-label="' + T('Novidades do app') + '">' + ICS2('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/>') + '</button>' +
       '<button type="button" class="i2-ic" data-i2="conta" aria-label="' + T('Ajustes') + '">' + ICS2('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') + (on ? '<span class="i2-sync" style="background:' + on + '"></span>' : '') + '</button></div>' +
-    '<div class="i2-per"><button type="button" class="i2-pill" data-i2="per">' + esc(per) + ' <i aria-hidden="true"></i></button><span class="i2-dia">' + T('Dia {d} de {n}', { d: dia, n: N }) + '</span></div>' +
+    (hj > p.fim ? '<div class="i2-per"><button type="button" class="i2-pill fim" data-i2="novoper">' + T('Definir novo período') + ' <i aria-hidden="true"></i></button><span class="i2-dia">' + T('Período encerrado') + '</span></div>'
+      : '<div class="i2-per"><button type="button" class="i2-pill" data-i2="per">' + esc(per) + ' <i aria-hidden="true"></i></button><span class="i2-dia">' + T('Dia {d} de {n}', { d: dia, n: N }) + '</span></div>') +
     '<div class="i2-hero">' + (base > 0 ?
       '<div class="i2-h-l">' + (disp < 0 ? T('Passou do limite') : T('Disponível para gastar')) + '</div><div class="i2-h-v"' + (disp < 0 ? ' style="color:#fca5a5"' : '') + '>' + formatar(Math.abs(disp)) + '</div>' +
       '<div class="i2-h-s">' + T('{g} gasto de {b}', { g: formatar(gasto), b: formatar(base) }) + '</div>' +

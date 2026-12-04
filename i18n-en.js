@@ -1448,5 +1448,8 @@ MCI18N.add('en', {
  "Definir quanto pode gastar": "Set how much you can spend",
  "{v} acima": "{v} over",
  "{v} abaixo": "{v} under",
- "{g} de {o}": "{g} of {o}"
+ "{g} de {o}": "{g} of {o}",
+ "Período terminou · definir novo": "Period ended · set a new one",
+ "Definir novo período": "Set a new period",
+ "Período encerrado": "Period ended"
 });

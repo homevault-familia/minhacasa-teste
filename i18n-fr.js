@@ -1448,5 +1448,8 @@ MCI18N.add('fr', {
  "Definir quanto pode gastar": "Définir combien dépenser",
  "{v} acima": "{v} au-dessus",
  "{v} abaixo": "{v} en dessous",
- "{g} de {o}": "{g} sur {o}"
+ "{g} de {o}": "{g} sur {o}",
+ "Período terminou · definir novo": "Période terminée · en définir une",
+ "Definir novo período": "Définir une nouvelle période",
+ "Período encerrado": "Période terminée"
 });
